@@ -124,25 +124,14 @@ holds keyboard focus.
 After picking a clip, paste it into the focused window rather than only copying
 it.
 
-Wayland has no system-wide synthetic-input API, so this shells out to
-[`wtype`](https://github.com/atx/wtype) (or `ydotool` with its daemon running).
-If neither is installed the setting is unavailable, not merely off — the panel
-should say so rather than silently doing nothing.
+Requires `closePanelAfterAction` and [`wtype`](https://github.com/atx/wtype).
+After a successful copy the panel allows 150 ms for focus to return, then
+uses Omarchy's Super+V action (`o.universal_paste`). This sends Ctrl+Shift+V
+to terminals and Ctrl+V elsewhere. If the dispatcher is unavailable, the
+panel falls back to Ctrl+V via `wtype`.
 
-Requires `closePanelAfterAction` to be on. This constraint is ported verbatim
-from the macOS app: pasting while the panel still has focus pastes into the
-panel.
-
-**Known gap: a paste that fails at runtime is silent.** The panel reports
-`wtype` being *absent* — the setting reads "Install wtype to enable automatic
-paste" and cannot be switched on. But if `wtype` is installed and the keystroke
-itself fails, nothing is shown. By the time the paste runs the panel has closed,
-which is a precondition of pasting at all, so there is no surface left to render
-a warning on; the macOS app shows one because it owns a window that is still
-there. Reporting it properly needs a desktop notification, which would mean a
-new dependency for one error path, so it is deliberately not done rather than
-overlooked. The clip is still on the clipboard in every case — a failed
-auto-paste costs a Ctrl+V, not the copy.
+Applications can still ignore the shortcut. In that case the clip remains
+on the clipboard for manual paste and the closed panel shows no warning.
 
 ## Settings that are not here
 

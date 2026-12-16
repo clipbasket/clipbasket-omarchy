@@ -813,17 +813,14 @@ Panel {
     var row = root.rowAt(index);
     if (!row) return;
     root.clearTransientState();
-    // `copy` also bumps created_at, so an open panel has to re-read.
-    root.runAction(root.dbCmd("copy " + row.clipId), !root.closePanelAfterAction);
+    var command = "copy " + row.clipId;
+    if (root.closePanelAfterAction && root.pasteSelectedClipImmediately && root.wtypeAvailable) {
+      // Chain before dbCmd's error sentinel so a failed copy never pastes the old clipboard.
+      command += " && sleep 0.15 && (hyprctl dispatch o.universal_paste || wtype -M ctrl -P v -p v -m ctrl)";
+    }
+    root.runAction(root.dbCmd(command), !root.closePanelAfterAction);
     if (root.closePanelAfterAction) {
       root.close();
-      // Auto-paste only ever runs after the panel is gone, otherwise the
-      // synthetic Ctrl+V lands in the panel instead of the focused window.
-      // The wtype guard stays in the command as well as in the setting: the
-      // binary can be uninstalled between the probe and the keystroke.
-      if (root.pasteSelectedClipImmediately && root.wtypeAvailable) {
-        root.runAction("command -v wtype >/dev/null 2>&1 && sleep 0.12 && wtype -M ctrl -P v -p v -m ctrl", false);
-      }
     } else {
       root.showNotice("Copied.");
     }
@@ -1356,9 +1353,7 @@ Panel {
 
   // pasteSelectedClipImmediately requires closePanelAfterAction: pasting into
   // the focused window while the panel still holds focus pastes into the panel.
-  // It also requires wtype, which is what actually performs the keystroke --
-  // without it the setting can only ever describe something that will not
-  // happen, so it is turned off rather than left on and silently inert.
+  // Keep wtype as the fallback for systems without Omarchy's universal paste.
   function normalizeSettings() {
     if (root.pasteSelectedClipImmediately
         && (!root.closePanelAfterAction || !root.wtypeAvailable)) {

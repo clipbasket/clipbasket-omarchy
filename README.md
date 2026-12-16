@@ -157,7 +157,7 @@ intact, whether your settings file is valid JSON, whether the keybinding is in
 | Global shortcut | Owned by the app, changed in Settings | Owned by the compositor, changed in `bindings.lua` |
 | Theme | Light / Dark / System setting | Omarchy's theme, always |
 | Updates | In-app updater, checks daily | `omarchy plugin update clipbasket.clipboard` |
-| Accessibility grant | Required for automatic paste | None; Wayland uses `wtype` |
+| Accessibility grant | Required for automatic paste | None; Omarchy universal paste with `wtype` fallback |
 | Auto-paste | Built in | Needs `wtype` installed |
 | Launch at login | Login item / registry Run key | Not a setting — capture runs whenever the shell does |
 | Storage | App-support directory | `~/.local/state/clipbasket/clips.db` |
