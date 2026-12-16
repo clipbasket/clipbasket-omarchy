@@ -113,7 +113,7 @@
         "group": "behavior",
         "requires": { "closePanelAfterAction": true },
         "requiresBinaries": ["wtype"],
-        "help": "Wayland has no system-wide synthetic-input API, so this shells out to wtype (or ydotool with a running daemon). The panel should present it as unavailable, not merely off, when neither is installed.",
+        "help": "Uses Omarchy universal paste after a successful copy, with wtype as the Ctrl+V fallback.",
         "unavailableLabel": "Install wtype to enable automatic paste"
       }
     }
